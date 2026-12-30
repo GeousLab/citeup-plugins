@@ -1,6 +1,6 @@
 # CiteUp Remote MCP & Agent Skills (`citeup-plugins`)
 
-Official Remote MCP connector and Agent Skills for **CiteUp** — connecting AI coding agents and analytics assistants to verified enterprise facts, AI search visibility insights, and website Generative Engine Optimization (GEO) tasks over stateless **Streamable HTTP**.
+Official Remote MCP connector and Agent Skills for [**CiteUp**](https://citeup.ai/) — connecting AI coding agents and analytics assistants to verified enterprise facts, AI search visibility insights, and website Generative Engine Optimization (GEO) tasks over stateless **Streamable HTTP**. See the full setup reference in the [CiteUp MCP Guide](https://citeup.ai/mcp/).
 
 ---
 
