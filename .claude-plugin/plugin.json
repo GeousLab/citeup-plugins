@@ -1,0 +1,20 @@
+{
+  "name": "citeup",
+  "version": "0.2.0",
+  "description": "CiteUp Generative Engine Optimization (GEO) Remote MCP connector (OAuth 2.1 + API Key, 15 tools) and bilingual Agent Skills for AI search visibility, verified enterprise facts, controlled write workflows, and website GEO remediation.",
+  "author": {
+    "name": "CiteUp",
+    "url": "https://citeup.ai"
+  },
+  "homepage": "https://citeup.ai",
+  "repository": "https://github.com/GeousLab/citeup-plugins",
+  "license": "MIT",
+  "keywords": [
+    "citeup",
+    "geo",
+    "generative-engine-optimization",
+    "ai-search-visibility",
+    "brand-monitoring",
+    "mcp"
+  ]
+}

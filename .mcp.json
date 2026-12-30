@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "citeup": {
+      "type": "http",
+      "url": "${CITEUP_MCP_URL:-https://mcp.citeup.ai/mcp}",
+      "headers": {
+        "Authorization": "Bearer ${CITEUP_MCP_API_KEY}"
+      }
+    }
+  }
+}

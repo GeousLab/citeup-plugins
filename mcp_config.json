@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "geo": {
+      "url": "https://mcp.citeup.ai/mcp",
+      "oauth": {
+        "clientId": "google-antigravity"
+      }
+    }
+  }
+}
