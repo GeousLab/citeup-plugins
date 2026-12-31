@@ -1,5 +1,7 @@
 # CiteUp Remote MCP & Agent Skills (`citeup-plugins`)
 
+[![CiteUp GEO Platform MCP connector - tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/ai.citeup/mcp/badges/score.svg)](https://glama.ai/mcp/connectors/ai.citeup/mcp)
+
 Official Remote MCP connector and Agent Skills for [**CiteUp**](https://citeup.ai/) — connecting AI coding agents and analytics assistants to verified enterprise facts, AI search visibility insights, and website Generative Engine Optimization (GEO) tasks over stateless **Streamable HTTP**. See the full setup reference in the [CiteUp MCP Guide](https://citeup.ai/mcp/).
 
 ---
