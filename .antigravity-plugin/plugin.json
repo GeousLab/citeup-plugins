@@ -2,13 +2,14 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "citeup",
   "displayName": "CiteUp GEO",
-  "version": "1.0.0",
-  "description": "Monitor brand AI search visibility, mount verified enterprise facts, pull website GEO optimization tasks, verify live URLs with dual-gate probes, and quote action credits before paid runs.",
+  "version": "1.1.0",
+  "description": "Onboard brands and initialize knowledge bases (context, sources, facts, prompts), monitor AI search visibility, manage GEO tasks, verify live URLs with dual-gate probes, and quote credits across 21 tools.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
     "List my CiteUp brands and summarize their latest AI search visibility and competitor gaps",
     "Pull my top-priority GEO optimization task and inspect its 3 acceptance criteria",
-    "Run a read-only readiness probe on a deployed page URL for my optimization task"
+    "Run a read-only readiness probe on a deployed page URL for my optimization task",
+    "Initialize a CiteUp brand profile from this repo's docs and website with core source URLs, draft fact cards, and starter monitoring prompts"
   ],
   "author": {
     "name": "CiteUp",

@@ -1,6 +1,6 @@
 ---
 name: citeup-geo
-description: Generative Engine Optimization (GEO) workflow for CiteUp Remote MCP. Use whenever the user asks to check brand AI search visibility, Share of Voice (SoV), competitor gaps, or CiteUp monitoring reports; mount verified enterprise facts; pull or implement CiteUp website optimization tasks (SSR, JSON-LD, robots.txt, landing-page copy, Q&A modules, articles); verify deployed URLs with CiteUp dual-gate readiness probes; or estimate and confirm CiteUp action credits.
+description: Generative Engine Optimization (GEO) workflow for CiteUp Remote MCP. Use whenever the user asks to onboard or initialize a new brand profile and knowledge base from scratch (brand context, sources, facts, monitoring prompts); check brand AI search visibility, Share of Voice (SoV), competitor gaps, or CiteUp monitoring reports; mount verified enterprise facts; pull or implement CiteUp website optimization tasks (SSR, JSON-LD, robots.txt, landing-page copy, Q&A modules, articles); verify deployed URLs with CiteUp dual-gate readiness probes; or estimate and confirm CiteUp action credits.
 ---
 
 # CiteUp GEO Workflow & Safety Guardrails
@@ -108,7 +108,7 @@ Never guess credit costs, hardcode unit prices, or trigger billable operations w
 
 ---
 
-## 4. Tier 2 Controlled Write & Async Polling Workflows (v0.2.0)
+## 4. Tier 2 Controlled Write & Async Polling Workflows
 
 Use these patterns when the user has granted `tasks:write`, `content:generate`, or `runs:execute` via OAuth 2.1 one-click consent or a scoped API key:
 
@@ -125,3 +125,46 @@ Use these patterns when the user has granted `tasks:write`, `content:generate`, 
 4. **Async Brand Monitor Run (`trigger_brand_monitor_run` + `get_monitor_run_status`)**:
    - Quote first with `estimate_action_credits(action="brand_monitor_run")`, confirm `brandName`, `siteType`, `officialWebsite` / `officialDomains`, 7-day cache savings, and `totalCredits`.
    - Trigger with `maxCreditsConfirmed` (and optional `idempotencyKey`); runs on team-shared brands are billed strictly to the caller's billing account. Poll `get_monitor_run_status` every `5000ms` until completion.
+
+---
+
+## 5. Brand Onboarding & Knowledge Setup Tools (`read` / `brand:write`)
+
+All 6 onboarding and configuration tools are **non-destructive (`destructiveHint: false`)** and **0 credits** (zero physical deletion, zero raw asset `content` body reads/writes):
+
+| Tool | Scope | When to Use & Key Guardrails |
+| :--- | :--- | :--- |
+| `list_brand_configuration` | `read` | Paginated read of `facts`, `sources`, `prompts`, and `monitoring` sections with optimistic-concurrency revisions (`contextRevision`, `sourcesRevision`, `factsRevision`). Excludes raw `brand_assets.content`. |
+| `create_brand` | `brand:write` | Initialize a new workspace brand from scratch (`has_site` or `zero_site`). **Requires all-brand credential authorization**, enforces plan brand caps, and blocks duplicate name/market/domain entries by default. |
+| `update_brand_context` | `brand:write` | Update descriptive fields (industry, products, audiences, scenarios, aliases) and add/update competitors, or fill in a blank `officialWebsite`. **Existing `officialWebsite` and `siteType` downgrades are locked** to the Web Dashboard. |
+| `manage_brand_sources` | `brand:write` | Batch-add (`partialSave: true` default) or update metadata for `owned`, `public_material`, and `third_party` URLs. Never triggers live crawling or accepts raw HTML/body content. |
+| `manage_brand_facts` | `brand:write` | Batch-add or revise brand facts and strategy cards. **Defaults to `unconfirmed` drafts**. Passing `confirmationStatus: "confirmed"` requires the connection opt-in `allowDirectFactConfirm` flag; reviewer attribution is always stamped server-side as `<operator_email> (mcp)`. |
+| `manage_brand_prompts` | `brand:write` | Batch-add, revise, or toggle prompts via `mode: "set_enabled"` (no deletion). Net increases to enabled prompts on brands with an active auto-schedule require `acknowledgeActiveScheduleImpact: true`; editing prompt text returns a 7-day sampling cache invalidation warning. |
+
+---
+
+## 6. Workflow C: Cold-Start Brand Onboarding SOP
+
+Use this workflow when setting up a brand profile from scratch for a user who has a local website repository, README, pricing page, or product documentation.
+
+### Step 1: Check Existing Brands Before Creating
+
+1. Always call `list_brands` first to verify whether the target brand already exists (avoid creating duplicates).
+2. Only if the brand does not exist **and** the user explicitly asks to create it, call `create_brand` (note: requires `brand:write` scope and **all-brand authorization**).
+3. If `create_brand` returns `BRAND_ALREADY_EXISTS`, stop creating and continue with the returned existing `brandId`. If it returns `MCP_BRAND_SCOPE_RESTRICTED`, ask the user to grant all-brand access in Dashboard → Settings → MCP.
+
+### Step 2: Extract Context, Confirm Summary, and Populate in Order
+
+1. Read the user's local website repo, README, pricing page, or product documentation and extract structured positioning, products, audiences, use cases, competitors, key URLs, verifiable claims, and buyer-intent questions.
+2. Present a concise summary to the user for quick confirmation (never fabricate specs, pricing, rankings, or unsupported claims).
+3. Call the setup tools in order:
+   - **`update_brand_context`**: Fill industry, core products, target audiences, use cases, and competitors (do not attempt to overwrite an already-configured `officialWebsite`).
+   - **`manage_brand_sources`**: Batch-register core official pages and public source URLs with `partialSave: true` so valid URLs save even if one entry is duplicate or invalid.
+   - **`manage_brand_facts`**: Batch-write brand facts and strategy cards as **`unconfirmed` drafts by default**. Only pass `confirmationStatus: "confirmed"` when the user explicitly states they enabled direct fact confirmation for this connection and explicitly asks you to confirm those facts.
+   - **`manage_brand_prompts`**: Group initial monitoring prompts by buying intent and batch-insert them (if the brand already has an active schedule, disclose the recurring per-run credit impact before passing `acknowledgeActiveScheduleImpact: true`).
+
+### Step 3: Summarize Configuration & Guide Quoted First Monitor Run
+
+1. Call `list_brand_configuration` (across `facts`, `sources`, `prompts`, and `monitoring` as needed) to present a clean onboarding summary.
+2. Remind the user to review and confirm any `unconfirmed` draft facts in the CiteUp Dashboard.
+3. Call `estimate_action_credits` (and `get_credit_balance` if helpful) first, display the exact quoted cost, brand name, and site details, and **only after explicit user confirmation** guide or call `trigger_brand_monitor_run` with `maxCreditsConfirmed`.

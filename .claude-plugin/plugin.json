@@ -1,7 +1,7 @@
 {
   "name": "citeup",
-  "version": "0.2.0",
-  "description": "CiteUp Generative Engine Optimization (GEO) Remote MCP connector (OAuth 2.1 + API Key, 15 tools) and bilingual Agent Skills for AI search visibility, verified enterprise facts, controlled write workflows, and website GEO remediation.",
+  "version": "1.1.0",
+  "description": "CiteUp Generative Engine Optimization (GEO) Remote MCP connector (OAuth 2.1 + API Key, 21 tools) and bilingual Agent Skills for brand onboarding, AI search visibility, verified enterprise facts, controlled write workflows, and website GEO remediation.",
   "author": {
     "name": "CiteUp",
     "url": "https://citeup.ai"

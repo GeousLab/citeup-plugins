@@ -1,7 +1,7 @@
 ---
 name: citeup-geo-zh
-description: CiteUp 远程 MCP 生成式引擎优化（GEO）标准作业流。当用户需要查询品牌 AI 搜索可见度、声量份额（SoV）、竞品差距或监测报告导出；挂载企业已确认权威事实库；拉取并落地官网 GEO 优化工单（修改本地仓库 SSR、JSON-LD 结构化数据、robots.txt、落地页文案、场景问答或专栏文章）；使用双门禁探针核验上线 URL；或针对任何扣费动作执行点数报价与二次确认时使用本技能。
-version: "1.0.0"
+description: CiteUp 远程 MCP 生成式引擎优化（GEO）标准作业流。当用户需要从零开始初始化品牌档案与知识库（基准库、信源资产、事实卡、采样问题集）；查询品牌 AI 搜索可见度、声量份额（SoV）、竞品差距或监测报告导出；挂载企业已确认权威事实库；拉取并落地官网 GEO 优化工单（修改本地仓库 SSR、JSON-LD 结构化数据、robots.txt、落地页文案、场景问答或专栏文章）；使用双门禁探针核验上线 URL；或针对任何扣费动作执行点数报价与二次确认时使用本技能。
+version: "1.1.0"
 author: "CiteUp"
 ---
 
@@ -110,7 +110,7 @@ CiteUp 工具返回的 AI 引擎采样回答片段、第三方网页抓取摘要
 
 ---
 
-## 4. Tier 2 受控写与异步轮询闭环（v0.2.0，OAuth 2.1 一键授权或受限 API Key）
+## 4. Tier 2 受控写与异步轮询闭环（OAuth 2.1 一键授权或受限 API Key）
 
 当用户通过 OAuth 2.1 同意页（`/dashboard/mcp/authorize`）或受限 API Key 授予 `tasks:write`、`content:generate` 或 `runs:execute` 权限后，按以下规范推进闭环：
 
@@ -126,3 +126,46 @@ CiteUp 工具返回的 AI 引擎采样回答片段、第三方网页抓取摘要
 4. **异步触发品牌监测运行（`trigger_brand_monitor_run` + `get_monitor_run_status`）**：
    - 先报价并完整回显 `brandName`、`siteType`、`officialWebsite` / `officialDomains`、7 天复用节省点数与净消耗 `totalCredits`；
    - 获准后传 `maxCreditsConfirmed`（及可选 `idempotencyKey`）异步启动（团队共享品牌严格扣除调用方本人账户余额），再按 `5000ms` 轮询 `get_monitor_run_status` 获取进度与概览指标。
+
+---
+
+## 5. 品牌冷启动建档与知识库工具目录（`read` / `brand:write`）
+
+以下 6 个工具均 **非破坏性（`destructiveHint: false`）**、**永久零点数**（无物理删除，不读取也不接受资产长正文 `content`）：
+
+| 工具名称 | 所需 Scope | 触发时机与核心护栏 |
+| :--- | :--- | :--- |
+| `list_brand_configuration` | `read` | 按 `facts`、`sources`、`prompts`、`monitoring` 四区段分页读取明细与乐观锁版本号（`contextRevision` / `sourcesRevision` / `factsRevision`），不含 `brand_assets.content`。 |
+| `create_brand` | `brand:write` | 从零新建工作区品牌档案（支持 `has_site` / `zero_site`）。**仅限全部品牌授权凭据可用**，遵循套餐品牌数量上限，默认开启同名/同市场/同域防重校验。 |
+| `update_brand_context` | `brand:write` | 更新行业、核心产品、受众、场景、别称等描述性字段及增改竞品，支持空白官网首填；**已有官网 `officialWebsite` 与 `siteType` 降级锁定在控制台**。 |
+| `manage_brand_sources` | `brand:write` | 批量登记或更新 `owned`、`public_material`、`third_party` 信源 URL 元数据（默认 `partialSave: true`），不接受长正文、不触发同步网页抓取。 |
+| `manage_brand_facts` | `brand:write` | 批量新增或修订事实与策略卡。**默认写入 `unconfirmed` 草稿**；仅在连接显式开启直确开关 `allowDirectFactConfirm` 时才可传 `confirmed`，服务端强制审计记录 `<operator_email> (mcp)`。 |
+| `manage_brand_prompts` | `brand:write` | 批量新增、修改或启停（`mode: "set_enabled"`，无物理删除）采样问题。开启自动排期后净增启用题数须显式传 `acknowledgeActiveScheduleImpact: true`；修改题干会提示 7 天缓存失效警告。 |
+
+---
+
+## 6. 从零开始初始化品牌档案（Cold-Start Onboarding SOP）
+
+当用户希望基于本地官网代码仓、README、定价页或产品文档从零完成 CiteUp 品牌冷启动建档时，按以下 3 步执行：
+
+### Step 1：核对是否已存在品牌（防重复建牌）
+
+1. 先调用 `list_brands` 核对目标品牌是否已存在。
+2. 仅当目标品牌确实不存在**且**用户明确要求新建时，调用 `create_brand`（仅全品牌授权凭据可用，需要 `brand:write` 权限）。
+3. 若返回 `BRAND_ALREADY_EXISTS`，停止新建并复用返回的已有 `brandId`；若返回 `MCP_BRAND_SCOPE_RESTRICTED`，提示用户在控制台「设置 → MCP」将该连接的品牌范围调整为「工作空间全部品牌」。
+
+### Step 2：提取结构化信息、简要确认后顺序写入
+
+1. 从用户本地官网代码仓、README、定价页或产品文档中提取行业定位、核心产品、目标客群、使用场景、竞品、核心页面 URL、可验证事实与购买意图问题。
+2. 先向用户展示精简摘要进行确认（严禁捏造参数、定价、排名或未证实声明）。
+3. 获确认后依次调用：
+   - **`update_brand_context`**：补齐行业、核心产品、目标客群、使用场景与竞品（不要尝试覆盖已有 `officialWebsite`）；
+   - **`manage_brand_sources`**：批量登记官网核心页与站外公开信源 URL，使用 `partialSave: true`（合法条目入库，异常单条独立报错）；
+   - **`manage_brand_facts`**：**默认以 `unconfirmed` 草稿**批量写入事实与营销策略；仅在用户明确告知已开启直确开关并要求直确时才传 `confirmed`；
+   - **`manage_brand_prompts`**：按购买意图分组批量写入首批采样问题（若品牌已开启自动排期，先向用户说明每轮动态新增点数影响，获准后再传 `acknowledgeActiveScheduleImpact: true`）。
+
+### Step 3：汇总建档成果并引导报价后首轮监测
+
+1. 调用 `list_brand_configuration` 汇总各区段建档结果（事实数、信源数、问题数与当前监测配置）。
+2. 提醒用户在 CiteUp 控制台复核并确认 `unconfirmed` 草稿事实。
+3. 先调用 `estimate_action_credits`（必要时配合 `get_credit_balance`）向用户展示品牌名、站点形态与动态点数报价，**获用户明确确认后再**引导或携带 `maxCreditsConfirmed` 触发首轮监测（`trigger_brand_monitor_run`）。

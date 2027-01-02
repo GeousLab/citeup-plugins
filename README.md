@@ -15,7 +15,7 @@ Choose the endpoint matching your CiteUp Dashboard domain (1:1 regional mapping)
 | **Global** | `https://citeup.ai` | `https://mcp.citeup.ai/mcp` | `https://mcp.citeup.ai/mcp/server-card` |
 | **Mainland China** | `https://citeup.cn` | `https://mcp.citeup.cn/mcp` | `https://mcp.citeup.cn/mcp/server-card` |
 
-> **Authentication Modes (`v1.0.0`)**
+> **Authentication Modes (`v1.1.0`)**
 >
 > - **OAuth 2.1 + PKCE (`S256`) one-click sign-in (Recommended)**: Supported clients (Antigravity, Claude, Gemini, Cursor, VS Code, Tencent WorkBuddy) discover metadata from `/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server`, open the same-region CiteUp consent page (`/dashboard/mcp/authorize`), and issue short-lived revocable tokens managed under **Dashboard -> Settings -> MCP -> Authorized Apps**.
 > - **Scoped Agent API Key (Fallback / Headless)**: Issue a scoped key in **CiteUp Dashboard -> Settings -> MCP** (defaults to `read` scope) and export it in your shell environment. Never commit plaintext keys to Git:
@@ -195,10 +195,17 @@ curl -sS -X POST "${CITEUP_MCP_URL:-https://mcp.citeup.ai/mcp}" \
 
 ---
 
-## Included Skills, Tools (15), Resources & Prompts
+## Included Skills, Tools (21), Resources & Prompts
 
-- **15 Remote MCP Tools**:
+- **21 Remote MCP Tools**:
   - **Tier 1 Read-Only (9, `read`)**: `list_brands`, `get_brand_profile`, `get_brand_insights`, `list_optimization_tasks`, `get_optimization_task_detail`, `verify_optimization_task_probe`, `get_credit_balance`, `estimate_action_credits`, `get_brand_report_export`.
+  - **Brand Onboarding & Knowledge Setup (6, `read` / `brand:write`, 0 credits, non-destructive)**:
+    - `list_brand_configuration` (`read`) — Paginate `facts`, `sources`, `prompts`, and `monitoring` status with revisions (excludes raw asset content bodies).
+    - `create_brand` (`brand:write`) — Initialize a new brand from scratch (all-brand authorization only, plan brand cap & duplicate checks).
+    - `update_brand_context` (`brand:write`) — Update descriptive context, add/update competitors, or initialize a blank website (existing `officialWebsite` and `siteType` locked).
+    - `manage_brand_sources` (`brand:write`) — Batch-add (`partialSave: true`) or update metadata for owned and public source URLs (no raw bodies or live crawling).
+    - `manage_brand_facts` (`brand:write`) — Batch-add or revise fact/strategy cards (defaults to `unconfirmed` drafts; `confirmed` requires connection opt-in `allowDirectFactConfirm` and stamps `<operator_email> (mcp)`).
+    - `manage_brand_prompts` (`brand:write`) — Batch-add, revise, or enable/disable prompts via `set_enabled` (no deletion; active-schedule net increases require confirmation).
   - **Tier 2 Controlled Write & Async Polling (6)**:
     - `unlock_or_create_optimization_task` (`tasks:write`) — Unlock a candidate or create a deterministically anchored task (`maxCreditsConfirmed` guarded).
     - `trigger_task_content_generation` (`content:generate`) — Queue async workbench draft generation (`patch`, `scenario_qa`, or `editorial_article`; charged on save).
@@ -207,8 +214,8 @@ curl -sS -X POST "${CITEUP_MCP_URL:-https://mcp.citeup.ai/mcp}" \
     - `trigger_brand_monitor_run` (`runs:execute`) — Start an async brand monitor run (team-shared brands billed strictly to caller; `maxCreditsConfirmed` guarded).
     - `get_monitor_run_status` (`read`) — Poll team-scoped run progress and KPI summary.
 - **Agent Skills (`skills/`)**:
-  - [`skills/citeup-geo/SKILL.md`](./skills/citeup-geo/SKILL.md) — English SOP for Coding Agent website GEO remediation, analytics insights, and credit-quoted workflows.
-  - [`skills/citeup-geo-zh/SKILL.md`](./skills/citeup-geo-zh/SKILL.md) — Optional Chinese-language edition of the same GEO workflow skill.
+  - [`skills/citeup-geo/SKILL.md`](./skills/citeup-geo/SKILL.md) — English SOP for cold-start brand onboarding and knowledge setup, Coding Agent website GEO remediation, analytics insights, and credit-quoted workflows.
+  - [`skills/citeup-geo-zh/SKILL.md`](./skills/citeup-geo-zh/SKILL.md) — Optional Chinese-language edition covering the same brand onboarding, GEO remediation, and analytics workflows.
 - **Read-Only Brand SSOT Resources (`@` Picker Ready)**:
   - `citeup://brands/{brandId}/verified-facts` — Confirmed enterprise facts (`F-xx`) and `prohibitedComparisons`.
   - `citeup://brands/{brandId}/profile` — Brand positioning, target audiences, core products, evaluation locale, `siteType`, and `officialWebsite` / `officialDomains`.

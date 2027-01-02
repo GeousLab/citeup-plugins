@@ -5,15 +5,15 @@
     "url": "https://citeup.ai"
   },
   "metadata": {
-    "description": "Official CiteUp Remote MCP connector (OAuth 2.1 + API Key, 15 tools) and bilingual GEO Agent Skills.",
-    "version": "0.2.0"
+    "description": "Official CiteUp Remote MCP connector (OAuth 2.1 + API Key, 21 tools) and bilingual GEO Agent Skills for brand onboarding, knowledge setup, AI search visibility, and website GEO remediation.",
+    "version": "1.1.0"
   },
   "plugins": [
     {
       "name": "citeup",
       "source": "./",
-      "description": "CiteUp Remote MCP Server (Streamable HTTP, OAuth 2.1 + PKCE) and bilingual GEO workflows for Coding Agents and Analytics Assistants.",
-      "version": "0.2.0",
+      "description": "CiteUp Remote MCP Server (Streamable HTTP, OAuth 2.1 + PKCE, 21 tools) and bilingual GEO workflows for brand onboarding, knowledge setup, AI search visibility, and website remediation.",
+      "version": "1.1.0",
       "author": {
         "name": "CiteUp",
         "url": "https://citeup.ai"
